@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: RemakeHalo
+  datasource:
+    url: jdbc:mysql://localhost:3306/halodata
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+  jackson:
+    default-property-inclusion: non_null
+mybatis:
+  mapper-locations: classpath:Mapper/*.xml

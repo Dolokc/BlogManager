@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.example.Mapper.ArticleMapper">
+
+    <update id="update">
+        update article
+        <set>
+            <if test="detail.title != null and detail.title != ''">
+                title = #{detail.title},
+            </if>
+            <if test="detail.summary != null and detail.summary != ''">
+                summary = #{detail.summary},
+            </if>
+            <if test="detail.content != null and detail.content != ''">
+                content = #{detail.content},
+            </if>
+            <if test="detail.coverImage != null and detail.coverImage != ''">
+                cover_image = #{detail.coverImage},
+            </if>
+            <if test="detail.viewCount != null">
+                view_count = #{detail.viewCount},
+            </if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+</mapper>

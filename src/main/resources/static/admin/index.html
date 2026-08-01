@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>仪表板 - RemakeHalo</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="auth-only">
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand" aria-label="RemakeHalo">
+        <span class="halo-logo">Halo</span>
+        <small>Console</small>
+      </div>
+      <h1>登录到控制台</h1>
+      <p>输入管理员账号后进入文章、分类和标签管理。</p>
+      <form id="loginForm" class="login-form">
+        <label>
+          用户名
+          <input name="username" autocomplete="username" placeholder="请输入用户名" required>
+        </label>
+        <label>
+          密码
+          <input name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+        </label>
+        <button class="primary-button wide" type="submit">登录</button>
+        <p class="form-message" id="loginMessage" role="alert"></p>
+      </form>
+    </div>
+    <div class="auth-preview" aria-hidden="true">
+      <div class="preview-topline"></div>
+      <div class="preview-shell">
+        <div class="preview-sidebar"></div>
+        <div class="preview-content">
+          <span></span>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-shell hidden" id="consoleApp">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="#dashboard" aria-label="RemakeHalo">
+        <span class="halo-logo">Halo</span>
+      </a>
+
+      <label class="side-search">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="搜索">
+        <kbd>Ctrl K</kbd>
+      </label>
+
+      <nav class="nav-groups">
+        <div class="nav-group">
+          <button class="nav-item active" data-view="dashboard" type="button">
+            <span class="nav-icon">◎</span>
+            <span>仪表盘</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <p>内容</p>
+          <button class="nav-item" data-view="articles" type="button">
+            <span class="nav-icon">▣</span>
+            <span>文章</span>
+          </button>
+          <button class="nav-item" data-missing="页面管理需要页面列表、新增、编辑、删除接口。" type="button">
+            <span class="nav-icon">▤</span>
+            <span>页面</span>
+          </button>
+          <button class="nav-item" data-missing="评论管理需要评论列表、审核、回复、删除接口。" type="button">
+            <span class="nav-icon">☷</span>
+            <span>评论</span>
+          </button>
+          <button class="nav-item" data-missing="附件管理需要上传、列表、删除和资源访问接口。" type="button">
+            <span class="nav-icon">□</span>
+            <span>附件</span>
+          </button>
+          <button class="nav-item" data-view="recycle" type="button">
+            <span class="nav-icon">⌫</span>
+            <span>回收站</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <p>外观</p>
+          <button class="nav-item" data-missing="主题管理需要主题列表、启用和配置保存接口。" type="button">
+            <span class="nav-icon">◌</span>
+            <span>主题</span>
+          </button>
+          <button class="nav-item" data-missing="菜单管理需要菜单树、新增、排序和删除接口。" type="button">
+            <span class="nav-icon">☰</span>
+            <span>菜单</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <p>系统</p>
+          <button class="nav-item" data-view="categories" type="button">
+            <span class="nav-icon">◇</span>
+            <span>分类</span>
+          </button>
+          <button class="nav-item" data-view="tags" type="button">
+            <span class="nav-icon">#</span>
+            <span>标签</span>
+          </button>
+          <button class="nav-item" data-missing="插件管理需要插件列表、安装、启用和禁用接口。" type="button">
+            <span class="nav-icon">⌘</span>
+            <span>插件</span>
+          </button>
+          <button class="nav-item" data-missing="用户管理需要用户列表、新增、编辑、禁用和权限接口。" type="button">
+            <span class="nav-icon">♙</span>
+            <span>用户</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-status">
+        <span class="status-dot" id="apiStatusDot"></span>
+        <div>
+          <strong id="apiStatusTitle">未连接</strong>
+          <small id="apiStatusText">等待登录</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">仪表板</h1>
+          <p id="pageSubtitle">查看内容概览与常用入口</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="refreshButton" type="button">刷新</button>
+          <button class="primary-button" id="newArticleButton" type="button">新建文章</button>
+          <button class="ghost-button" id="logoutButton" type="button">退出</button>
+          <div class="account" id="accountBox">
+            <span class="avatar" id="avatarText">U</span>
+            <span id="accountName">未登录</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="dashboard view active" id="view-dashboard">
+        <div class="metrics">
+          <article class="metric">
+            <span class="metric-icon">▣</span>
+            <div>
+              <span>文章</span>
+              <strong id="metricArticles">0</strong>
+            </div>
+          </article>
+          <article class="metric">
+            <span class="metric-icon">◇</span>
+            <div>
+              <span>分类</span>
+              <strong id="metricCategories">0</strong>
+            </div>
+          </article>
+          <article class="metric">
+            <span class="metric-icon">#</span>
+            <div>
+              <span>标签</span>
+              <strong id="metricTags">0</strong>
+            </div>
+          </article>
+          <article class="metric">
+            <span class="metric-icon">⌫</span>
+            <div>
+              <span>回收站</span>
+              <strong id="metricRecycle">0</strong>
+            </div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel quick-panel">
+            <div class="panel-head">
+              <h2>快捷访问</h2>
+            </div>
+            <div class="quick-grid">
+              <button class="quick-card" data-view="articles" type="button">
+                <span>▣</span>
+                <strong>文章管理</strong>
+              </button>
+              <button class="quick-card" id="quickCreateArticle" type="button">
+                <span>＋</span>
+                <strong>创建文章</strong>
+              </button>
+              <button class="quick-card" data-view="categories" type="button">
+                <span>◇</span>
+                <strong>分类管理</strong>
+              </button>
+              <button class="quick-card" data-view="tags" type="button">
+                <span>#</span>
+                <strong>标签管理</strong>
+              </button>
+              <button class="quick-card" data-view="recycle" type="button">
+                <span>⌫</span>
+                <strong>回收站</strong>
+              </button>
+              <button class="quick-card" data-missing="设置页需要站点配置读取与保存接口。" type="button">
+                <span>⚙</span>
+                <strong>设置</strong>
+              </button>
+            </div>
+          </section>
+
+          <section class="panel notice-panel">
+            <div class="panel-head">
+              <h2>通知</h2>
+              <button class="text-button" id="checkNoticeButton" type="button">查看全部</button>
+            </div>
+            <div class="empty-illustration" aria-hidden="true">
+              <div></div>
+            </div>
+            <p class="empty-text">当前没有未读消息</p>
+            <button class="ghost-button" id="noticeRefreshButton" type="button">刷新</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-articles">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>文章管理</h2>
+              <p>创建、编辑、搜索和移入回收站。</p>
+            </div>
+            <div class="pager">
+              <button class="icon-button" id="prevPageButton" type="button" aria-label="上一页">‹</button>
+              <span id="pageInfo">1 / 1</span>
+              <button class="icon-button" id="nextPageButton" type="button" aria-label="下一页">›</button>
+            </div>
+          </div>
+          <div class="article-list" id="articleList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-categories">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>分类管理</h2>
+              <p>维护文章归档分类。</p>
+            </div>
+            <button class="primary-button" id="newCategoryButton" type="button">新增分类</button>
+          </div>
+          <div class="data-grid" id="categoryGrid"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-tags">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>标签管理</h2>
+              <p>维护文章标签索引。</p>
+            </div>
+            <button class="primary-button" id="newTagButton" type="button">新增标签</button>
+          </div>
+          <div class="tag-cloud" id="tagCloud"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-recycle">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>回收站</h2>
+              <p>恢复或永久删除已移入回收站的文章。</p>
+            </div>
+          </div>
+          <div class="article-list" id="recycleList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-missing">
+        <div class="panel missing-panel">
+          <span class="missing-icon">!</span>
+          <h2 id="missingTitle">功能待接入</h2>
+          <p id="missingText">这个页面还缺少后端接口，前端已经预留入口。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <aside class="drawer" id="articleDrawer" aria-hidden="true">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <span class="section-kicker" id="articleDrawerKicker">Article</span>
+          <h2 id="articleDrawerTitle">新建文章</h2>
+        </div>
+        <button class="icon-button" data-close-drawer type="button" aria-label="关闭">×</button>
+      </div>
+
+      <form id="articleForm" class="editor-form">
+        <input type="hidden" name="id">
+        <label>
+          标题
+          <input name="title" placeholder="文章标题" required>
+        </label>
+        <label>
+          摘要
+          <textarea name="summary" rows="3" placeholder="文章摘要"></textarea>
+        </label>
+        <div class="form-row">
+          <label>
+            分类
+            <select name="categoryId"></select>
+          </label>
+          <label>
+            状态
+            <select name="status">
+              <option value="1">发布</option>
+              <option value="0">草稿</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          封面图
+          <input name="coverImage" placeholder="https://...">
+        </label>
+        <label>
+          内容
+          <textarea name="content" rows="11" placeholder="文章正文" required></textarea>
+        </label>
+        <fieldset class="tag-picker" id="articleTagPicker">
+          <legend>标签</legend>
+        </fieldset>
+        <div class="drawer-actions">
+          <button class="ghost-button" data-close-drawer type="button">取消</button>
+          <button class="primary-button" type="submit">保存</button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <aside class="drawer" id="taxonomyDrawer" aria-hidden="true">
+    <div class="drawer-panel small">
+      <div class="drawer-head">
+        <div>
+          <span class="section-kicker" id="taxonomyKicker">Taxonomy</span>
+          <h2 id="taxonomyTitle">新增</h2>
+        </div>
+        <button class="icon-button" data-close-taxonomy type="button" aria-label="关闭">×</button>
+      </div>
+      <form id="taxonomyForm" class="editor-form">
+        <input type="hidden" name="type">
+        <input type="hidden" name="id">
+        <label>
+          名称
+          <input name="name" placeholder="请输入名称" required>
+        </label>
+        <label id="taxonomyDescriptionLabel">
+          描述
+          <textarea name="description" rows="4" placeholder="分类描述"></textarea>
+        </label>
+        <div class="drawer-actions">
+          <button class="ghost-button" data-close-taxonomy type="button">取消</button>
+          <button class="primary-button" type="submit">保存</button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
